@@ -48,7 +48,16 @@ def require_user(request: Request, db: Session = Depends(get_db)) -> User:
 
 
 def generate_csrf_token(request: Request) -> str:
-    """Генерирует и сохраняет в сессии CSRF-токен."""
+    """Возвращает CSRF-токен текущей сессии или создаёт новый.
+
+    Повторный GET /login не должен инвалидировать уже открытую форму:
+    браузер может параллельно запросить favicon или служебный URL,
+    который также перенаправляется на /login.
+    """
+    token = request.session.get("csrf_token")
+    if isinstance(token, str) and token:
+        return token
+
     token = secrets.token_hex(32)
     request.session["csrf_token"] = token
     return token
