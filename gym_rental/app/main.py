@@ -55,7 +55,14 @@ async def auth_middleware(request: Request, call_next):
     path = request.url.path
     is_public_static = path == "/static" or path.startswith("/static/")
 
-    if path == "/" or path == "/login" or path.startswith("/login/") or is_public_static:
+    if (
+        path == "/"
+        or path == "/login"
+        or path.startswith("/login/")
+        or path == "/favicon.ico"
+        or path.startswith("/.well-known/")
+        or is_public_static
+    ):
         return await call_next(request)
 
     db = SessionLocal()
