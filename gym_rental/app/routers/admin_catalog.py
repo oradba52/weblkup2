@@ -71,6 +71,7 @@ async def catalog_list(
     size: int | None = Query(None),
     type: str | None = Query(None),
     search: str | None = Query(None),
+    has_rhinestones: str | None = Query(None),
     db: Session = Depends(get_db),
 ):
     """Список товаров с пагинацией и фильтрами."""
@@ -93,6 +94,8 @@ async def catalog_list(
     # Поиск по названию
     if search:
         query = query.filter(Catalog.name.ilike(f"%{search}%"))
+    if has_rhinestones in ("true", "false"):
+        query = query.filter(Catalog.has_rhinestones.is_(has_rhinestones == "true"))
 
     total = query.count()
     items = (
@@ -140,7 +143,8 @@ async def catalog_list(
             "page": page,
             "total_pages": total_pages,
             "total": total,
-            "filters": {"size": size, "type": type, "search": search},
+            "filters": {"size": size, "type": type, "search": search, "has_rhinestones": has_rhinestones},
+            "sizes": [row[0] for row in db.query(Catalog.size).distinct().order_by(Catalog.size).all()],
         },
     )
 
@@ -174,6 +178,7 @@ async def catalog_create(
     price: float = Form(...),
     type: str = Form(...),
     is_sold: str = Form("0"),
+    has_rhinestones: str = Form("0"),
     image: UploadFile = File(...),
     csrf_token: str = Form(...),
     db: Session = Depends(get_db),
@@ -192,8 +197,8 @@ async def catalog_create(
         errors.append("Продажа оформляется через раздел «Продажи»")
     if not name or len(name) > 200:
         errors.append("Название обязательно (до 200 символов)")
-    if size < 20 or size > 60:
-        errors.append("Размер должен быть от 20 до 60")
+    if size < 1 or size > 200:
+        errors.append("Размер должен быть от 1 до 200")
     if not math.isfinite(price) or price <= 0:
         errors.append("Цена должна быть больше 0")
     if type not in ("rent", "sale"):
@@ -240,6 +245,7 @@ async def catalog_create(
         type=type,
         path=rel_path,
         is_sold=False,
+        has_rhinestones=(has_rhinestones == "1"),
     )
     db.add(item)
     db.commit()
@@ -281,6 +287,7 @@ async def catalog_update(
     price: float = Form(...),
     type: str = Form(...),
     is_sold: str = Form("0"),
+    has_rhinestones: str = Form("0"),
     image: UploadFile | None = File(None),
     csrf_token: str = Form(...),
     db: Session = Depends(get_db),
@@ -304,8 +311,8 @@ async def catalog_update(
     errors = []
     if not name or len(name) > 200:
         errors.append("Название обязательно (до 200 символов)")
-    if size < 20 or size > 60:
-        errors.append("Размер должен быть от 20 до 60")
+    if size < 1 or size > 200:
+        errors.append("Размер должен быть от 1 до 200")
     if not math.isfinite(price) or price <= 0:
         errors.append("Цена должна быть конечным числом больше 0")
     if type not in ("rent", "sale"):
@@ -387,6 +394,7 @@ async def catalog_update(
     item.price = price
     item.type = type
     item.is_sold = (is_sold == "1")
+    item.has_rhinestones = (has_rhinestones == "1")
     try:
         db.commit()
     except Exception:

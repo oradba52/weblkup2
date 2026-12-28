@@ -17,6 +17,9 @@ class Catalog(Base):
     type: Mapped[str] = mapped_column(String(10), nullable=False, default="rent", index=True)
     path: Mapped[str] = mapped_column(String(500), nullable=False)
     is_sold: Mapped[bool] = mapped_column(Boolean, default=False)
+    has_rhinestones: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("1")
+    )
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP, server_default=text("CURRENT_TIMESTAMP")
     )
