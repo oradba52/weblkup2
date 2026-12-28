@@ -23,9 +23,9 @@ from app.models.catalog import Catalog
 
 EXPECTED_ITEMS = 118
 IMAGE_SIGNATURES = {
-    ".jpg": lambda data: data.startswith(b"\\xff\\xd8\\xff"),
-    ".jpeg": lambda data: data.startswith(b"\\xff\\xd8\\xff"),
-    ".png": lambda data: data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"),
+    ".jpg": lambda data: data.startswith(b"\xff\xd8\xff"),
+    ".jpeg": lambda data: data.startswith(b"\xff\xd8\xff"),
+    ".png": lambda data: data.startswith(b"\x89PNG\r\n\x1a\n"),
     ".webp": lambda data: len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP",
 }
 
