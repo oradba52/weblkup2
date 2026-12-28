@@ -9,6 +9,7 @@
 
 import argparse
 import hashlib
+import math
 import shutil
 import sqlite3
 import sys
@@ -75,7 +76,7 @@ def read_source(source_db: Path, source_dir: Path):
             raise ValueError(f"Некорректное название товара id={row['id']}")
         size = int(row["size"])
         price = float(row["price"])
-        if not 1 <= size <= 200 or price <= 0:
+        if not 1 <= size <= 200 or not math.isfinite(price) or price <= 0:
             raise ValueError(f"Некорректный размер/цена товара id={row['id']}")
         relative = PurePosixPath(str(row["path"]))
         if relative.is_absolute() or ".." in relative.parts or len(relative.parts) < 2:
@@ -132,8 +133,11 @@ def main() -> int:
 
     upload_root = Path(settings.upload_dir).resolve()
     target_paths = [upload_root / record["path"] for record in records]
-    if any(path.exists() for path in target_paths):
-        raise RuntimeError("В app/uploads/legacy уже существуют файлы. Импорт остановлен.")
+    for path in target_paths:
+        if not path.resolve().is_relative_to(upload_root):
+            raise RuntimeError(f"Путь назначения выходит за пределы app/uploads: {path}")
+        if path.exists():
+            raise RuntimeError(f"Файл назначения уже существует: {path}")
 
     print(f"Источник: {source_db}")
     print(f"Товаров: {len(records)}; со стразами: {sum(r['has_rhinestones'] for r in records)}; без страз: {sum(not r['has_rhinestones'] for r in records)}")
