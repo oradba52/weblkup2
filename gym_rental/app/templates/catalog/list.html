@@ -29,7 +29,7 @@
       <div class="form-group mr-2 mb-2">
         <select name="size" class="form-control">
           <option value="">— Размер —</option>
-          {% for s in range(28, 51, 2) %}
+          {% for s in sizes %}
           <option value="{{ s }}" {% if filters.size == s %}selected{% endif %}>{{ s }}</option>
           {% endfor %}
         </select>
@@ -39,6 +39,13 @@
           <option value="">— Тип —</option>
           <option value="rent" {% if filters.type == 'rent' %}selected{% endif %}>Прокат</option>
           <option value="sale" {% if filters.type == 'sale' %}selected{% endif %}>Продажа</option>
+        </select>
+      </div>
+      <div class="form-group mr-2 mb-2">
+        <select name="has_rhinestones" class="form-control">
+          <option value="">— Стразы —</option>
+          <option value="true" {% if filters.has_rhinestones == "true" %}selected{% endif %}>Со стразами</option>
+          <option value="false" {% if filters.has_rhinestones == "false" %}selected{% endif %}>Без страз</option>
         </select>
       </div>
       <button type="submit" class="btn btn-primary mb-2"><i class="fas fa-search"></i> Применить</button>
@@ -59,6 +66,7 @@
           <th>Размер</th>
           <th>Цена</th>
           <th>Тип</th>
+          <th>Стразы</th>
           <th>Статус</th>
           <th class="text-right" style="width: 120px;">Действия</th>
         </tr>
@@ -83,6 +91,13 @@
             <span class="badge badge-info">Прокат</span>
             {% else %}
             <span class="badge badge-primary">Продажа</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.item.has_rhinestones %}
+            <span class="badge badge-info">Есть</span>
+            {% else %}
+            <span class="badge badge-secondary">Нет</span>
             {% endif %}
           </td>
           <td>
@@ -112,7 +127,7 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="8" class="text-center text-muted py-4">
+        <tr><td colspan="9" class="text-center text-muted py-4">
           <i class="fas fa-tshirt" style="font-size: 48px; opacity: 0.3;"></i>
           <p class="mt-2 mb-0">Товаров пока нет. Нажмите «Добавить товар».</p>
         </td></tr>
@@ -125,7 +140,7 @@
     <ul class="pagination pagination-sm m-0 float-right">
       {% if page > 1 %}
       <li class="page-item">
-        <a class="page-link" href="/admin/catalog?page={{ page - 1 }}{% if filters.size %}&size={{ filters.size }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.search %}&search={{ filters.search }}{% endif %}">&laquo;</a>
+        <a class="page-link" href="/admin/catalog?page={{ page - 1 }}{% if filters.size %}&size={{ filters.size }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.search %}&search={{ filters.search }}{% endif %}{% if filters.has_rhinestones %}&has_rhinestones={{ filters.has_rhinestones }}{% endif %}">&laquo;</a>
       </li>
       {% endif %}
       {% for p in range(1, total_pages + 1) %}
