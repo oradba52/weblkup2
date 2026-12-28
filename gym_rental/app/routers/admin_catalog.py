@@ -311,8 +311,8 @@ async def catalog_update(
     errors = []
     if not name or len(name) > 200:
         errors.append("Название обязательно (до 200 символов)")
-    if size < 20 or size > 60:
-        errors.append("Размер должен быть от 20 до 60")
+    if size < 1 or size > 200:
+        errors.append("Размер должен быть от 1 до 200")
     if not math.isfinite(price) or price <= 0:
         errors.append("Цена должна быть конечным числом больше 0")
     if type not in ("rent", "sale"):
