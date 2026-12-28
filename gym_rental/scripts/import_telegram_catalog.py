@@ -175,10 +175,11 @@ def main() -> int:
                 has_rhinestones=record["has_rhinestones"], path=record["path"],
                 created_at=record["created_at"], updated_at=record["updated_at"],
             ))
-        db.commit()
+        db.flush()
         imported = db.query(Catalog).count()
         if imported != EXPECTED_ITEMS:
-            raise RuntimeError(f"Контроль количества после commit: {imported}")
+            raise RuntimeError(f"Контроль количества до commit: {imported}")
+        db.commit()
         print(f"Импорт завершён: {imported} товаров.")
         print(f"Фотографии скопированы и проверены по SHA-256: {len(copied)}.")
         return 0
