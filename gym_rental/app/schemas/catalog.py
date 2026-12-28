@@ -7,10 +7,11 @@ from typing import Optional
 class CatalogCreateForm(BaseModel):
     """Валидация формы создания товара."""
     name: str = Field(..., min_length=1, max_length=200)
-    size: int = Field(..., ge=20, le=60)
+    size: int = Field(..., ge=1, le=200)
     price: float = Field(..., gt=0)
     type: str = Field(..., pattern="^(rent|sale)$")
     is_sold: Optional[bool] = False
+    has_rhinestones: bool = True
 
     @field_validator("type")
     @classmethod
@@ -23,7 +24,8 @@ class CatalogCreateForm(BaseModel):
 class CatalogUpdateForm(BaseModel):
     """Валидация формы редактирования товара."""
     name: str = Field(..., min_length=1, max_length=200)
-    size: int = Field(..., ge=20, le=60)
+    size: int = Field(..., ge=1, le=200)
     price: float = Field(..., gt=0)
     type: str = Field(..., pattern="^(rent|sale)$")
     is_sold: Optional[bool] = False
+    has_rhinestones: bool = True
