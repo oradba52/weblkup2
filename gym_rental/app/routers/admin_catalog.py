@@ -8,7 +8,7 @@
 
 from fastapi import APIRouter, Request, Depends, Form, UploadFile, File, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import or_
 from datetime import date
 import os
@@ -279,6 +279,13 @@ async def catalog_edit(request: Request, item_id: int, db: Session = Depends(get
         raise HTTPException(status_code=404, detail="Товар не найден")
 
     csrf_token = generate_csrf_token(request)
+    booking_history = (
+        db.query(Booking)
+        .options(joinedload(Booking.person))
+        .filter(Booking.catalog_id == item.id)
+        .order_by(Booking.data_start.desc(), Booking.id.desc())
+        .all()
+    )
     return request.app.state.templates.TemplateResponse(
         "catalog/form.html",
         {
@@ -287,6 +294,7 @@ async def catalog_edit(request: Request, item_id: int, db: Session = Depends(get
             "active_page": "catalog",
             "csrf_token": csrf_token,
             "item": item,
+            "booking_history": booking_history,
             "errors": None,
         },
     )
