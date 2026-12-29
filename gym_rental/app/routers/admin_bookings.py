@@ -40,8 +40,8 @@ def get_db():
 
 def calculate_price(catalog: Catalog, data_start: date, data_finish: date) -> float:
     """Стоимость = цена товара × количество дней."""
-    days = (data_finish - data_start).days + 1
-    return round(catalog.price * max(days, 1), 2)
+    days = max((data_finish - data_start).days, 1)
+    return round(catalog.price * days, 2)
 
 
 def full_name(p: Person) -> str:
@@ -226,6 +226,7 @@ async def booking_create(
         data_start=d_start,
         data_finish=d_finish,
         total_price=total_price,
+        price_per_day=catalog_item.price,
         status="active",
     )
     db.add(booking)
@@ -368,7 +369,7 @@ async def booking_update(
     booking.status = status
     if catalog_item is None or catalog_item.type != "rent":
         raise HTTPException(status_code=409, detail="Товар не предназначен для проката")
-    booking.total_price = calculate_price(catalog_item, d_start, d_finish)
+    booking.total_price = round(booking.price_per_day * max((d_finish - d_start).days, 1), 2)
     try:
         db.commit()
     except Exception:
