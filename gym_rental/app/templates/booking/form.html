@@ -40,7 +40,7 @@
             {% if booking %}
             {# При редактировании товар нельзя менять #}
             <input type="text" class="form-control" disabled
-                   value="{{ booking.catalog.name ~ ' (разм. ' ~ booking.catalog.size ~ ', ' ~ ('%.0f'|format(booking.catalog.price)) ~ ' руб.)' if booking.catalog else 'товар удалён' }}">
+                   value="{{ booking.catalog.name ~ ' (разм. ' ~ booking.catalog.size ~ ')' if booking.catalog else 'товар удалён' }}">
             {% else %}
             <select name="catalog_id" class="form-control" required>
               <option value="">— Выберите товар —</option>
@@ -107,7 +107,7 @@
             <div class="alert alert-info mb-0">
               <i class="fas fa-info-circle"></i>
               Стоимость: <strong>{{ "%.0f"|format(booking.total_price) }} руб.</strong>
-              (рассчитывается автоматически при сохранении)
+              (зафиксирована при создании брони; дневная ставка: {{ "%.2f"|format(booking.price_per_day) }} руб.)
             </div>
           </div>
           {% endif %}
