@@ -79,8 +79,10 @@
           <td>{{ row.item.id }}</td>
           <td>
             {% if row.item.path %}
-            <img src="/uploads/{{ row.item.path }}" alt="{{ row.item.name }}"
-                 style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">
+            <a href="/admin/catalog/{{ row.item.id }}/edit" title="Открыть карточку купальника">
+              <img src="/uploads/{{ row.item.path }}" alt="{{ row.item.name }}"
+                   style="width: 150px; height: 150px; object-fit: cover; border-radius: 4px;">
+            </a>
             {% else %}
             <i class="fas fa-image text-muted" style="font-size: 24px;"></i>
             {% endif %}
