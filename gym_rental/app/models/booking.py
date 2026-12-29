@@ -24,6 +24,7 @@ class Booking(Base):
     fact_finish: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="active", index=True)
     total_price: Mapped[float] = mapped_column(Float, nullable=False)
+    price_per_day: Mapped[float] = mapped_column(Float, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP, server_default=text("CURRENT_TIMESTAMP")
     )
