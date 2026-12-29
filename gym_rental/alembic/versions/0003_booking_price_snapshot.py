@@ -21,8 +21,8 @@ def upgrade() -> None:
         UPDATE booking
         SET price_per_day = total_price /
             CASE
-                WHEN julianday(data_finish) - julianday(data_start) + 1 > 0
-                THEN julianday(data_finish) - julianday(data_start) + 1
+                WHEN julianday(data_finish) - julianday(data_start) > 0
+                THEN julianday(data_finish) - julianday(data_start)
                 ELSE 1
             END
         """
