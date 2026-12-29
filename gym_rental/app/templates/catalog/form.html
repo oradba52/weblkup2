@@ -1,42 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}GymRental — {{ 'Редактирование' if item else 'Новый товар' }}
-  {% if item %}
-  <div class="row mt-3">
-    <div class="col-md-8">
-      <div class="card card-outline card-secondary">
-        <div class="card-header">
-          <h3 class="card-title"><i class="fas fa-history"></i> История</h3>
-        </div>
-        <div class="card-body">
-          <p class="mb-2"><strong>Появился в системе:</strong> {{ item.created_at.strftime('%d.%m.%Y %H:%M') if item.created_at else '—' }}</p>
-          <p class="mb-2"><strong>Последнее изменение:</strong> {{ item.updated_at.strftime('%d.%m.%Y %H:%M') if item.updated_at else '—' }}</p>
-          <h5 class="mt-3">Бронирования ({{ booking_history|length }})</h5>
-          {% if booking_history %}
-          <div class="table-responsive">
-            <table class="table table-sm table-striped mb-0">
-              <thead><tr><th>Период</th><th>Цена</th><th>Заказчик</th><th>Статус</th></tr></thead>
-              <tbody>
-                {% for booking in booking_history %}
-                <tr>
-                  <td>{{ booking.data_start.strftime('%d.%m.%Y') }} — {{ booking.data_finish.strftime('%d.%m.%Y') }}</td>
-                  <td>{{ '%.2f'|format(booking.total_price) }} руб.</td>
-                  <td>{% if booking.person %}{{ booking.person.last_name }} {{ booking.person.first_name }}{% if booking.person.second_name %} {{ booking.person.second_name }}{% endif %}<br><small class="text-muted">{{ booking.person.phone }}</small>{% else %}Заказчик удалён{% endif %}</td>
-                  <td>{{ {'active': 'Активна', 'returned': 'Возвращена', 'cancelled': 'Отменена'}.get(booking.status, booking.status) }}</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          {% else %}
-          <p class="text-muted mb-0">Бронирований пока нет.</p>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
-  {% endif %}
-{% endblock %}
+{% block title %}GymRental — {{ 'Редактирование' if item else 'Новый товар' }}{% endblock %}
 {% block page_header %}
 {{ 'Редактирование товара' if item else 'Новый товар' }}
 {% endblock %}
@@ -159,4 +123,39 @@
   </div>
   {% endif %}
 </div>
+
+  {% if item %}
+  <div class="row mt-3">
+    <div class="col-md-8">
+      <div class="card card-outline card-secondary">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-history"></i> История</h3>
+        </div>
+        <div class="card-body">
+          <p class="mb-2"><strong>Появился в системе:</strong> {{ item.created_at.strftime('%d.%m.%Y %H:%M') if item.created_at else '—' }}</p>
+          <h5 class="mt-3">Бронирования ({{ booking_history|length }})</h5>
+          {% if booking_history %}
+          <div class="table-responsive">
+            <table class="table table-sm table-striped mb-0">
+              <thead><tr><th>Период</th><th>Цена</th><th>Заказчик</th><th>Статус</th></tr></thead>
+              <tbody>
+                {% for booking in booking_history %}
+                <tr>
+                  <td>{{ booking.data_start.strftime('%d.%m.%Y') }} — {{ booking.data_finish.strftime('%d.%m.%Y') }}</td>
+                  <td>{{ '%.2f'|format(booking.total_price) }} руб.</td>
+                  <td>{% if booking.person %}{{ booking.person.last_name }} {{ booking.person.first_name }}{% if booking.person.second_name %} {{ booking.person.second_name }}{% endif %}<br><small class="text-muted">{{ booking.person.phone }}</small>{% else %}Заказчик удалён{% endif %}</td>
+                  <td>{{ {'active': 'Активна', 'returned': 'Возвращена', 'cancelled': 'Отменена'}.get(booking.status, booking.status) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">Бронирований пока нет.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 {% endblock %}
