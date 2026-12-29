@@ -68,7 +68,7 @@ STATUS_LABELS = {
 async def catalog_list(
     request: Request,
     page: int = Query(1, ge=1),
-    size: str | None = Query(None),
+    size_range: str | None = Query(None),
     type: str | None = Query(None),
     search: str | None = Query(None),
     has_rhinestones: str | None = Query(None),
@@ -83,18 +83,24 @@ async def catalog_list(
 
     query = db.query(Catalog)
 
-    # Пустое значение size приходит из HTML select при выборе «— Размер —».
-    # Не преобразуем пустую строку в int и не применяем фильтр без выбранного размера.
-    size_value = None
-    if size not in (None, ""):
-        try:
-            size_value = int(size)
-        except (TypeError, ValueError):
-            raise HTTPException(status_code=422, detail="Некорректный размер")
+    # Фильтр по диапазону размеров. Нижняя граница включается,
+    # верхняя исключается, кроме последнего диапазона 140–156.
+    size_ranges = {
+        "90-110": (90, 110, False),
+        "110-120": (110, 120, False),
+        "120-130": (120, 130, False),
+        "130-140": (130, 140, False),
+        "140-156": (140, 156, True),
+    }
+    if size_range not in (None, "") and size_range not in size_ranges:
+        raise HTTPException(status_code=422, detail="Некорректный диапазон размеров")
 
-    # Фильтр по размеру
-    if size_value is not None:
-        query = query.filter(Catalog.size == size_value)
+    if size_range:
+        lower, upper, include_upper = size_ranges[size_range]
+        if include_upper:
+            query = query.filter(Catalog.size >= lower, Catalog.size <= upper)
+        else:
+            query = query.filter(Catalog.size >= lower, Catalog.size < upper)
 
     # Фильтр по типу
     if type and type in ("rent", "sale"):
@@ -152,8 +158,7 @@ async def catalog_list(
             "page": page,
             "total_pages": total_pages,
             "total": total,
-            "filters": {"size": size_value, "type": type, "search": search, "has_rhinestones": has_rhinestones},
-            "sizes": [row[0] for row in db.query(Catalog.size).distinct().order_by(Catalog.size).all()],
+            "filters": {"size_range": size_range, "type": type, "search": search, "has_rhinestones": has_rhinestones},
         },
     )
 
