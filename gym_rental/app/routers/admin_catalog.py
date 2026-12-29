@@ -68,7 +68,7 @@ STATUS_LABELS = {
 async def catalog_list(
     request: Request,
     page: int = Query(1, ge=1),
-    size: int | None = Query(None),
+    size: str | None = Query(None),
     type: str | None = Query(None),
     search: str | None = Query(None),
     has_rhinestones: str | None = Query(None),
@@ -83,9 +83,18 @@ async def catalog_list(
 
     query = db.query(Catalog)
 
+    # Пустое значение size приходит из HTML select при выборе «— Размер —».
+    # Не преобразуем пустую строку в int и не применяем фильтр без выбранного размера.
+    size_value = None
+    if size not in (None, ""):
+        try:
+            size_value = int(size)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=422, detail="Некорректный размер")
+
     # Фильтр по размеру
-    if size is not None:
-        query = query.filter(Catalog.size == size)
+    if size_value is not None:
+        query = query.filter(Catalog.size == size_value)
 
     # Фильтр по типу
     if type and type in ("rent", "sale"):
@@ -143,7 +152,7 @@ async def catalog_list(
             "page": page,
             "total_pages": total_pages,
             "total": total,
-            "filters": {"size": size, "type": type, "search": search, "has_rhinestones": has_rhinestones},
+            "filters": {"size": size_value, "type": type, "search": search, "has_rhinestones": has_rhinestones},
             "sizes": [row[0] for row in db.query(Catalog.size).distinct().order_by(Catalog.size).all()],
         },
     )
